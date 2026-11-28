@@ -57,6 +57,13 @@ jobs:
           esac
         shell: bash
 
+      - name: Read the app version
+        run: |
+          version="$(jq -r .version package.json)"
+          if [ -z "$version" ] || [ "$version" = null ]; then echo "no version in package.json"; exit 1; fi
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+        shell: bash
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -68,9 +75,11 @@ jobs:
           push: true
           tags: |
             tiborudvari/p5live:sha-${{ github.sha }}
+            tiborudvari/p5live:v${{ env.APP_VERSION }}
             tiborudvari/p5live:latest
           labels: |
             org.opencontainers.image.title=p5live
+            org.opencontainers.image.version=${{ env.APP_VERSION }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
 
